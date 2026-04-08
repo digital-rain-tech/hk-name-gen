@@ -14,20 +14,112 @@ Generates HK names across five formats in one pass:
 
 Names are weighted by HK census surname frequency, filtered by birth-year era (1945–2015+), and shaped by social register (grassroots → elite). All output is reproducible with a seed.
 
+```
+$ hk-name-gen --count 5 --birth-year 1988 --gender female --style upper-middle
+CHAN Tsz Ching     陳子晴 / 陈子晴    Chloe Chan Tsz Ching    CTC
+LEUNG Hiu Tung     梁曉彤 / 梁晓彤    Sophie Leung Hiu Tung   LHT
+CHEUNG Si Ying     張思穎 / 张思穎    —                        CSY
+...
+```
+
+---
+
 ## Install
+
+```bash
+cargo install hk-name-gen
+```
+
+Or add as a library:
 
 ```toml
 [dependencies]
 hk-name-gen = "0.1"
 ```
 
-Or build the CLI:
+Build from source:
 
 ```bash
 cargo install --path .
 ```
 
-## Library
+---
+
+## Quick start (CLI)
+
+```bash
+# 10 random names, mainstream style
+hk-name-gen --count 10
+
+# Old-HK male, reproducible
+hk-name-gen --count 5 --birth-year 1965 --gender male --seed 42
+
+# Gen-Z female, elite register, JSON output
+hk-name-gen --count 3 --birth-year 2001 --gender female \
+  --style elite-old-money --format json
+
+# Preset: HKU class of 1999
+hk-name-gen --preset hku-1999 --count 20
+```
+
+### CLI flags
+
+| Flag | Default | Description |
+|------|---------|-------------|
+| `--count` / `-n` | 1 | Number of names to generate |
+| `--birth-year` | 1985 | Sets era bucket (see below) |
+| `--gender` | male | `male` \| `female` \| `neutral` |
+| `--style` | mainstream | See style table below |
+| `--format` | table | `table` \| `json` \| `jsonl` \| `csv` |
+| `--seed` | random | Integer seed for reproducible output |
+| `--english-name` | auto | `auto` \| `force` \| `none` |
+| `--preset` | — | Named shortcut (see presets) |
+
+---
+
+## Output formats
+
+Each generated record carries five name representations:
+
+| Field | Example | Notes |
+|-------|---------|-------|
+| `name_traditional` | `陳子晴` | Full Traditional Chinese — legal HK name |
+| `name_simplified` | `陈子晴` | Simplified Chinese — mainland / cross-border record |
+| `name_hkid` | `CHAN Tsz Ching` | HKID card format: UPPERCASE surname + title-case given |
+| `name_english_first` | `Chloe Chan Tsz Ching` | Social / business card format (when English name present) |
+| `initials` | `CTC` | Cantonese-romanization initials — useful as a join key |
+
+Component fields (`surname_roman`, `given_roman`, `surname_traditional`, etc.) are also exposed for downstream entity-resolution use.
+
+---
+
+## Era buckets
+
+Birth year determines which bigram pools are eligible:
+
+| Era | Birth years | Register | Example given names |
+|-----|-------------|----------|---------------------|
+| `OldHk` | ≤ 1975 | TVB / family business / Central banker | 志明, 偉強, 美玲, 秀珍 |
+| `Middle` | 1976–1995 | HKU/CUHK grad / professional | 家明, 子軒, 子慧, 嘉欣 |
+| `GenZ` | ≥ 1996 | International school / startup | 梓軒, 梓晴, 曉恩, 思彤 |
+
+---
+
+## Style modifiers
+
+Style shapes surname weights and bigram boosts:
+
+| Style | English name rate | Character |
+|-------|------------------|-----------|
+| `grassroots` | 20% | Sham Shui Po / Wong Tai Sin / logistics |
+| `mainstream` | 55% | Majority HKer register |
+| `upper-middle` | 85% | CDNIS / ESF / HKU / finance family |
+| `elite-old-money` | 90% | Barristers / ICAC / old-money — compound surnames boosted |
+| `creative-startup` | 75% | Founder / AI Tinkerers / Causeway Bay |
+
+---
+
+## Library usage (Rust)
 
 ```rust
 use hk_name_gen::{Generator, GenerateParams, Gender, Style, EnglishNameMode};
@@ -47,54 +139,13 @@ println!("{} / {} / {}",
     record.name_hkid,
     record.name_english_first.as_deref().unwrap_or("—"));
 
-let batch = gen.many(&params, 1000);
+// Batch generation (efficient — single PRNG chain)
+let records = gen.many(&params, 1_000);
 ```
 
 `NameRecord` is `Serialize` / `Deserialize`.
 
-## CLI
-
-```bash
-hk-name-gen --count 20 --birth-year 1988 --gender female --style international
-hk-name-gen --count 100 --format csv --seed 42
-hk-name-gen --preset tvb-barrister
-```
-
-Flags:
-
-- `--birth-year 1945..=2015` — determines era bucket
-- `--gender male|female|neutral`
-- `--style grassroots|mainstream|international|elite|startup`
-- `--english auto|force|none`
-- `--format table|csv|json|jsonl`
-- `--seed <u64>` — reproducible output
-- `--preset senior-executive|intl-school-girl|tvb-barrister|kowloon-working|startup-founder`
-
-## How it works
-
-**Era buckets** (from birth year):
-
-- **OldHk** — born 1945–1975. Wai / Keung / Ka / Kin / Tak + Ming / Wah / Shing, Suk / Mei / Lan / Ping.
-- **Middle** — born 1976–1995. Chi / Chun / Ka + Ho / Kit / Him, Man / Wing / Sze + Yi / Yan / Ting.
-- **GenZ** — born 1996+. Tsz / Hiu / Lok / Hei + Ho / Him / Hei, Tsz / Hiu / Wing / Sze + Yan / Yi / Tung.
-
-**Styles** adjust surname/bigram weights and English-name adoption rate:
-
-| Style | English rate | Flavor |
-| --- | --- | --- |
-| Grassroots | 20% | Sham Shui Po / family shop / logistics |
-| Mainstream | 55% | Majority HK register |
-| UpperMiddleInternational | 85% | CDNIS / Harrow / ESF / HKU |
-| EliteOldMoney | 90% | Barristers / corporate / old-money, compound surnames boosted |
-| CreativeStartup | 75% | Founder / AI Tinkerers / Causeway Bay creative |
-
-**Romanization** uses the HK Government convention. 11,611 CJK characters are embedded from `data/hk_gov_romanization.txt` at compile time — no runtime file I/O.
-
-## Data sources
-
-- Surname frequencies: forebears.io/hong-kong + HK Census and Statistics Department
-- S/T pairs verified against OpenCC `STCharacters.txt`
-- English name adoption baseline: HK social name surveys (~64% overall)
+---
 
 ## Benchmarks
 
@@ -103,6 +154,40 @@ cargo bench
 ```
 
 Criterion harness in `benches/throughput.rs` covers `generate_one` and `generate_1000`.
+
+---
+
+## Entity-resolution use case
+
+`hk-name-gen` was built to stress-test entity-resolution pipelines that must link records across:
+
+- HKID romanization (`CHAN Tsz Ching`) vs Simplified Chinese (`陈子晴`)
+- Social names (`Chloe Chan`) vs legal names (`陳子晴`)
+- Initials-only references (`CTC`) vs full names
+
+A typical benchmark workflow:
+
+```bash
+# Generate 100k person records as ground truth
+hk-name-gen -n 100000 --format jsonl > ground_truth.jsonl
+
+# Introduce variation (truncation, romanization errors, etc.) in your pipeline
+# then evaluate recall/precision against the seed
+```
+
+The `seed` field makes generation fully reproducible — regenerate the same population at any time.
+
+---
+
+## Data sources
+
+- **Surname frequencies**: forebears.io/hong-kong + HK Census and Statistics Department
+- **Romanization**: HK Government official romanization dictionary (compiled into the binary at build time)
+- **Bigram pools**: Curated from cultural naming conventions across three eras
+- **English name adoption rate**: ~64% overall, stratified by social register (HK social name surveys)
+- S/T pairs verified against OpenCC `STCharacters.txt`
+
+---
 
 ## License
 

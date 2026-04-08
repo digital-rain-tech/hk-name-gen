@@ -30,6 +30,8 @@ pub mod data;
 pub mod generator;
 pub mod pools;
 pub mod types;
+#[cfg(feature = "python")]
+pub mod python;
 
 pub use data::HkRomanDict;
 pub use generator::{generate_n, generate_one, generate_one_seeded};

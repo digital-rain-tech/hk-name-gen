@@ -13,7 +13,7 @@
 //! - Bigram pools: curated from cultural naming conventions; see ADR-023
 //! - English names: HK social name surveys (64% English name adoption rate)
 
-use crate::types::{Era, Gender, Style};
+use crate::types::{Era, Style};
 
 // ─── Surnames ────────────────────────────────────────────────────────────────
 
@@ -30,14 +30,14 @@ pub const SURNAMES: &[(&str, char, char, u32)] = &[
     ("Kwok",   '郭', '郭', 113), ("Yu",     '余', '余', 109), ("Ho",     '何', '何',  90),
     ("Chu",    '朱', '朱',  95), ("Tse",    '謝', '谢',  95), ("Yip",    '葉', '叶',  93),
     ("Law",    '羅', '罗',  91), ("Hui",    '許', '许',  86), ("Wong",   '黃', '黄',  87),
-    ("Mak",    '麥', '麦',  81), ("Yuen",   '袁', '袁',  80), ("Wu",     '吳', '吴',  80),
+    ("Mak",    '麥', '麦',  81), ("Yuen",   '袁', '袁',  80), ("Ngan",   '顏', '颜',  45),
     ("Chiu",   '趙', '赵',  78), ("Choi",   '蔡', '蔡',  78), ("So",     '蘇', '苏',  77),
     ("Poon",   '潘', '潘',  73), ("Ma",     '馬', '马',  70), ("Kwan",   '關', '关',  70),
     ("Hung",   '洪', '洪',  60), ("Wan",    '溫', '温',  61), ("Lui",    '呂', '吕',  59),
     ("Tong",   '湯', '汤',  59), ("Siu",    '蕭', '萧',  59), ("Tam",    '譚', '谭',  55),
     ("Pang",   '彭', '彭',  52), ("Lo",     '羅', '罗',  50), ("Lam",    '林', '林',  43),
     ("Mok",    '莫', '莫',  43), ("Ko",     '高', '高',  42), ("Kwong",  '鄺', '邝',  41),
-    ("Luk",    '陸', '陆',  38), ("Ng",     '吳', '吴',  38), ("Sit",    '薛', '薛',  30),
+    ("Luk",    '陸', '陆',  38), ("Ng",     '吳', '吴', 118), ("Sit",    '薛', '薛',  30),
     ("Lok",    '駱', '骆',  25), ("Kam",    '甘', '甘',  20), ("Shek",   '石', '石',  20),
     ("Fu",     '傅', '傅',  18), ("On",     '安', '安',  15),
 ];
@@ -277,30 +277,76 @@ pub const SINGLE_FEMALE: &[(&str, &str)] = &[
 // ─── English names ────────────────────────────────────────────────────────────
 
 /// Male English names — old-HK register (born pre-1985).
+///
+/// British-era / TVB / civil service / family business names.
+/// Includes church names (Edmund, Clement, Felix) and colonial-era choices (Stanley, Norman).
 pub const ENGLISH_MALE_CLASSIC: &[&str] = &[
+    // Most common
     "Michael", "David", "Peter", "Stephen", "Raymond", "Victor",
     "Anthony", "Lawrence", "Kenneth", "Thomas", "Henry", "Francis",
     "Patrick", "Albert", "Bernard", "Philip",
+    // Solid second tier — very attested in HK civil service / company registers
+    "Roger", "Richard", "Robert", "Edward", "William", "George",
+    "Arthur", "Edmund", "Clement", "Felix", "Terence", "Ronald",
+    "Norman", "Alfred", "Gordon", "Alvin", "Stanley", "Winston",
+    // Short / grassroots-friendly (VTC / factory register)
+    "Danny", "Tommy", "Johnny", "Billy", "Ricky", "Frankie",
 ];
 
 /// Male English names — modern register (born 1985+).
+///
+/// Mix of global trends, distinctly HK choices (Anson, Bosco, Marco, Kelvin),
+/// and short names popular at VTC / PolyU / EdUHK.
 pub const ENGLISH_MALE_MODERN: &[&str] = &[
+    // Already established
     "Ryan", "Ethan", "Jason", "Marcus", "Adrian", "Keith",
     "Julian", "Dylan", "Owen", "Nathan", "Kevin", "Eric",
     "Andy", "Ivan", "Oscar", "Kelvin",
+    // Very common in HK — professional / university register
+    "Alex", "Aaron", "Alan", "Alan", "Brian", "Calvin",
+    "Chris", "Daniel", "Dennis", "Gary", "Ian", "Jack",
+    "Leo", "Marco", "Mark", "Matthew", "Simon", "Steven",
+    "Tim", "Tony", "Wesley", "Wilson",
+    // Distinctly HK choices
+    "Anson", "Benson", "Bosco", "Eason", "Edison",
+    // Short / VTC / grassroots register
+    "Ken", "Ben", "Sam", "Tom", "Ron", "Joe",
 ];
 
-/// Female English names — old-HK register.
+/// Female English names — old-HK register (born pre-1985).
+///
+/// Christian / convent-school / colonial civil service names.
 pub const ENGLISH_FEMALE_CLASSIC: &[&str] = &[
+    // Most common
     "Gloria", "Teresa", "Catherine", "Angela", "Margaret", "Irene",
     "Dorothy", "Vivian", "Lily", "Helen", "Grace", "Alice",
+    // Solid second tier — attested in convent school / government records
+    "Agnes", "Betty", "Cecilia", "Christine", "Connie", "Daisy",
+    "Diana", "Joyce", "Laura", "Linda", "Lucy", "Lydia",
+    "Mabel", "Nancy", "Patricia", "Pauline", "Rebecca", "Rita",
+    "Rose", "Sandra", "Shirley", "Susan", "Yvonne",
+    // Short / simple names — very common in working-class / grassroots HK
+    "May", "Amy", "Ann", "Ivy", "Ada", "Eva",
 ];
 
-/// Female English names — modern register.
+/// Female English names — modern register (born 1985+).
+///
+/// Blend of global trends, distinctly HK choices (Winnie, Gigi, Kiki, Bonnie),
+/// and short names popular at community colleges / VTC.
 pub const ENGLISH_FEMALE_MODERN: &[&str] = &[
+    // Already established
     "Chloe", "Olivia", "Sophie", "Natalie", "Charlotte", "Carmen",
     "Emily", "Mandy", "Cindy", "Wendy", "Fiona", "Rachel",
     "Jessica", "Karen", "Joey", "Kay",
+    // Very common in HK — professional / university register
+    "Amber", "Bonnie", "Crystal", "Elaine", "Hannah", "Iris",
+    "Jennifer", "Kelly", "Lisa", "Maggie", "Michelle", "Nicole",
+    "Phoebe", "Ruby", "Sandy", "Sharon", "Stephanie", "Tiffany",
+    "Tracy", "Vanessa",
+    // Distinctly HK choices
+    "Gigi", "Kiki", "Mimi", "Kitty", "Pinky", "Queenie",
+    // Short / VTC / grassroots register
+    "Tina", "Vicky", "Winnie", "Zoe", "Kim", "Ann",
 ];
 
 // ─── Style English name probabilities ─────────────────────────────────────────
