@@ -122,15 +122,21 @@ fn weighted_pick_surname(style: Style, rng: &mut Rng) -> (String, String, String
 
 fn pick_english_name(gender: Gender, birth_year: u16, rng: &mut Rng) -> String {
     let modern = birth_year >= 1985;
-    let pool: &[&str] = match (gender, modern) {
-        (Gender::Male, false)    => ENGLISH_MALE_CLASSIC,
-        (Gender::Male, true)     => ENGLISH_MALE_MODERN,
-        (Gender::Female, false)  => ENGLISH_FEMALE_CLASSIC,
-        (Gender::Female, true)   => ENGLISH_FEMALE_MODERN,
-        (Gender::Neutral, false) => ENGLISH_FEMALE_CLASSIC,
-        (Gender::Neutral, true)  => ENGLISH_FEMALE_MODERN,
+    let pool: &[(&str, u32)] = match (gender, modern) {
+        (Gender::Male, false)             => ENGLISH_MALE_CLASSIC,
+        (Gender::Male, true)              => ENGLISH_MALE_MODERN,
+        (Gender::Female | Gender::Neutral, false) => ENGLISH_FEMALE_CLASSIC,
+        (Gender::Female | Gender::Neutral, true)  => ENGLISH_FEMALE_MODERN,
     };
-    pool[rng.pick(pool.len())].to_string()
+    let total: u32 = pool.iter().map(|(_, w)| w).sum();
+    let mut pick = (rng.next() % total as u64) as u32;
+    for (name, w) in pool {
+        if pick < *w {
+            return name.to_string();
+        }
+        pick -= w;
+    }
+    pool[0].0.to_string()
 }
 
 // ─── Given name selection ─────────────────────────────────────────────────────

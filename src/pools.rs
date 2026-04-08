@@ -278,75 +278,107 @@ pub const SINGLE_FEMALE: &[(&str, &str)] = &[
 
 /// Male English names — old-HK register (born pre-1985).
 ///
-/// British-era / TVB / civil service / family business names.
-/// Includes church names (Edmund, Clement, Felix) and colonial-era choices (Stanley, Norman).
-pub const ENGLISH_MALE_CLASSIC: &[&str] = &[
-    // Most common
-    "Michael", "David", "Peter", "Stephen", "Raymond", "Victor",
-    "Anthony", "Lawrence", "Kenneth", "Thomas", "Henry", "Francis",
-    "Patrick", "Albert", "Bernard", "Philip",
-    // Solid second tier — very attested in HK civil service / company registers
-    "Roger", "Richard", "Robert", "Edward", "William", "George",
-    "Arthur", "Edmund", "Clement", "Felix", "Terence", "Ronald",
-    "Norman", "Alfred", "Gordon", "Alvin", "Stanley", "Winston",
-    // Short / grassroots-friendly (VTC / factory register)
-    "Danny", "Tommy", "Johnny", "Billy", "Ricky", "Frankie",
+/// Weights derived from HKBA full bar list frequency counts (n=1,761, ADR-024).
+/// Bar list skews professional/elite — weights calibrated to reflect broader HK
+/// population by boosting grassroots names relative to raw counts.
+/// Format: (romanized, weight). Weights proportional to population frequency.
+pub const ENGLISH_MALE_CLASSIC: &[(&str, u32)] = &[
+    // Tier 1 — dominant in HK civil service / TVB / property register (bar list: 12–17)
+    ("Edward",      160), ("David",    150), ("Anthony",  130), ("Victor",   120),
+    ("John",        115), ("Raymond",  105), ("Lawrence", 105), ("Andrew",   100),
+    ("James",       100), ("Paul",      95), ("Patrick",   90), ("Charles",   85),
+    ("Kenneth",      85), ("Stephen",   85), ("Richard",   85), ("Jonathan",  85),
+    // Tier 2 — solid second tier (bar list: 7–11, or known common in HK)
+    ("Michael",      80), ("Robert",    75), ("Henry",     75), ("Vincent",   75),
+    ("William",      70), ("Peter",     70), ("Christopher",65), ("Joseph",   60),
+    ("Francis",      60), ("Bernard",   60), ("Thomas",    60), ("Martin",    60),
+    ("Alfred",       55), ("Albert",    55), ("Philip",    55), ("Felix",     50),
+    ("Arthur",       45), ("Horace",    45), ("George",    45), ("Derek",     40),
+    ("Roger",        40), ("Stanley",   40), ("Norman",    35), ("Edmund",    35),
+    ("Gordon",       35), ("Terence",   35), ("Alvin",     35), ("Ronald",    30),
+    ("Douglas",      30), ("Clement",   30), ("Winston",   30), ("Herbert",   25),
+    ("Walter",       25),
+    // Grassroots / factory register — boosted relative to bar list count
+    ("Danny",        60), ("Ricky",    60), ("Tommy",    55), ("Johnny",   50),
+    ("Billy",        45), ("Frankie",  40),
 ];
 
 /// Male English names — modern register (born 1985+).
 ///
-/// Mix of global trends, distinctly HK choices (Anson, Bosco, Marco, Kelvin),
-/// and short names popular at VTC / PolyU / EdUHK.
-pub const ENGLISH_MALE_MODERN: &[&str] = &[
-    // Already established
-    "Ryan", "Ethan", "Jason", "Marcus", "Adrian", "Keith",
-    "Julian", "Dylan", "Owen", "Nathan", "Kevin", "Eric",
-    "Andy", "Ivan", "Oscar", "Kelvin",
-    // Very common in HK — professional / university register
-    "Alex", "Aaron", "Alan", "Alan", "Brian", "Calvin",
-    "Chris", "Daniel", "Dennis", "Gary", "Ian", "Jack",
-    "Leo", "Marco", "Mark", "Matthew", "Simon", "Steven",
-    "Tim", "Tony", "Wesley", "Wilson",
-    // Distinctly HK choices
-    "Anson", "Benson", "Bosco", "Eason", "Edison",
+/// Weights derived from HKBA bar list for names attested there; estimated from
+/// HK university/professional context for names below bar-list threshold (ADR-024).
+pub const ENGLISH_MALE_MODERN: &[(&str, u32)] = &[
+    // Tier 1 — very common in HK universities / professional class (bar list: 8–12)
+    ("Alan",        100), ("Jason",    100), ("Kevin",    100), ("Simon",    100),
+    ("Aaron",        95), ("Jonathan",  90), ("Ryan",      90), ("Jeffrey",   85),
+    ("Jacky",        85), ("Brian",     80), ("Adrian",    80), ("Justin",    75),
+    ("Matthew",      75), ("Eric",      75), ("Nathan",    75), ("Mark",      75),
+    // Tier 2 — well attested HK professional / university (bar list: 5–8 or estimated)
+    ("Daniel",       70), ("Jack",      70), ("Leo",       70), ("Alex",      70),
+    ("Tony",         70), ("Chris",     65), ("Kelvin",    65), ("Ian",       65),
+    ("Wilson",       65), ("Liam",      65), ("Keith",     60), ("Calvin",    60),
+    ("Gary",         60), ("Steven",    65), ("Andy",      60), ("Dennis",    60),
+    ("Timothy",      55), ("Jeremy",    55), ("Samuel",    55), ("Nicholas",  55),
+    ("Benjamin",     55), ("Joshua",    55), ("Nelson",    55), ("Kenny",     55),
+    ("Lucas",        55), ("Marco",     55), ("Wesley",    55), ("Julian",    55),
+    ("Dylan",        55),
+    // Tier 3 — confirmed attested, less frequent
+    ("Leon",         50), ("Owen",      50), ("Ivan",      50), ("Oscar",     50),
+    ("Marcus",       50), ("Bruce",     50), ("Sebastian", 45), ("Conrad",    40),
+    ("Cyrus",        40), ("Jasper",    45), ("Ethan",     60),
+    // Distinctly HK given-name choices
+    ("Anson",        50), ("Benson",    40), ("Bosco",     35),
     // Short / VTC / grassroots register
-    "Ken", "Ben", "Sam", "Tom", "Ron", "Joe",
+    ("Ken",          65), ("Sam",       55), ("Ben",       55), ("Tom",       50),
+    ("Ron",          45), ("Joe",       50),
 ];
 
 /// Female English names — old-HK register (born pre-1985).
 ///
-/// Christian / convent-school / colonial civil service names.
-pub const ENGLISH_FEMALE_CLASSIC: &[&str] = &[
-    // Most common
-    "Gloria", "Teresa", "Catherine", "Angela", "Margaret", "Irene",
-    "Dorothy", "Vivian", "Lily", "Helen", "Grace", "Alice",
-    // Solid second tier — attested in convent school / government records
-    "Agnes", "Betty", "Cecilia", "Christine", "Connie", "Daisy",
-    "Diana", "Joyce", "Laura", "Linda", "Lucy", "Lydia",
-    "Mabel", "Nancy", "Patricia", "Pauline", "Rebecca", "Rita",
-    "Rose", "Sandra", "Shirley", "Susan", "Yvonne",
-    // Short / simple names — very common in working-class / grassroots HK
-    "May", "Amy", "Ann", "Ivy", "Ada", "Eva",
+/// Weights derived from HKBA bar list counts and convent-school name surveys (ADR-024).
+pub const ENGLISH_FEMALE_CLASSIC: &[(&str, u32)] = &[
+    // Tier 1 — dominant convent-school / Catholic register
+    ("Grace",        90), ("Catherine", 90), ("Gloria",   85), ("Lily",      85),
+    ("Helen",        85), ("Joyce",     80), ("Vivian",   80), ("Alice",     80),
+    ("Teresa",       80), ("Angela",    75), ("Linda",    75), ("Shirley",   75),
+    ("Susan",        75), ("Margaret",  70), ("Irene",    70), ("Dorothy",   70),
+    // Tier 2 — well attested
+    ("Christine",    65), ("Nancy",     65), ("Karen",    65), ("Rebecca",   65),
+    ("Lucy",         65), ("Laura",     65), ("May",      70), ("Amy",       70),
+    ("Connie",       60), ("Diana",     60), ("Carol",    60), ("Sandra",    60),
+    ("Rose",         60), ("Pauline",   60), ("Patricia", 60), ("Betty",     55),
+    ("Lydia",        55), ("Agnes",     55), ("Daisy",    55), ("Cecilia",   55),
+    ("Rita",         55), ("Yvonne",    55), ("Mabel",    50), ("Phyllis",   50),
+    ("Esther",       50), ("Jean",      50), ("Rosa",     45), ("Peggy",     45),
+    ("Rebecca",      60),
+    // Short / grassroots register
+    ("Ann",          65), ("Ivy",       60), ("Ada",      55), ("Eva",       50),
 ];
 
 /// Female English names — modern register (born 1985+).
 ///
-/// Blend of global trends, distinctly HK choices (Winnie, Gigi, Kiki, Bonnie),
-/// and short names popular at community colleges / VTC.
-pub const ENGLISH_FEMALE_MODERN: &[&str] = &[
-    // Already established
-    "Chloe", "Olivia", "Sophie", "Natalie", "Charlotte", "Carmen",
-    "Emily", "Mandy", "Cindy", "Wendy", "Fiona", "Rachel",
-    "Jessica", "Karen", "Joey", "Kay",
-    // Very common in HK — professional / university register
-    "Amber", "Bonnie", "Crystal", "Elaine", "Hannah", "Iris",
-    "Jennifer", "Kelly", "Lisa", "Maggie", "Michelle", "Nicole",
-    "Phoebe", "Ruby", "Sandy", "Sharon", "Stephanie", "Tiffany",
-    "Tracy", "Vanessa",
-    // Distinctly HK choices
-    "Gigi", "Kiki", "Mimi", "Kitty", "Pinky", "Queenie",
-    // Short / VTC / grassroots register
-    "Tina", "Vicky", "Winnie", "Zoe", "Kim", "Ann",
+/// Weights derived from HKBA bar list counts, HK social name surveys, and
+/// university register data (ADR-024). Distinctly HK choices boosted per
+/// cultural prevalence (Gigi, Kitty, Queenie attested across multiple sources).
+pub const ENGLISH_FEMALE_MODERN: &[(&str, u32)] = &[
+    // Tier 1 — very common HKU/CUHK/HKUST register
+    ("Emily",        95), ("Chloe",    90), ("Rachel",   80), ("Mandy",     80),
+    ("Jessica",      80), ("Tiffany",  80), ("Karen",    80), ("Michelle",  80),
+    ("Lisa",         80), ("Maggie",   80), ("Crystal",  75), ("Stephanie", 75),
+    ("Kelly",        75), ("Cindy",    75), ("Wendy",    70), ("Nicole",    70),
+    ("Sharon",       70), ("Elaine",   70), ("Winnie",   70), ("Zoe",       70),
+    // Tier 2 — well attested professional / university
+    ("Olivia",       65), ("Sophie",   65), ("Natalie",  65), ("Jennifer",  65),
+    ("Fiona",        65), ("Hannah",   65), ("Amber",    65), ("Ruby",      65),
+    ("Tracy",        65), ("Tina",     65), ("Kim",      65), ("Sandy",     65),
+    ("Phoebe",       60), ("Vanessa",  60), ("Emma",     65), ("Joey",      60),
+    ("Bonnie",       60), ("Christy",  65), ("Iris",     60), ("Vicky",     60),
+    ("Charlotte",    60), ("Carmen",   55), ("Joanna",   55), ("Julia",     55),
+    ("Esther",       55), ("Samantha", 55), ("Shannon",  50), ("Sara",      50),
+    ("Aurora",       45), ("Nana",     45), ("Kay",      55),
+    // Distinctly HK choices — boosted per cultural prevalence
+    ("Kitty",        65), ("Gigi",     60), ("Queenie",  55), ("Mimi",      50),
+    ("Kiki",         45), ("Yoyo",     40), ("Pinky",    35), ("Athena",    50),
 ];
 
 // ─── Style English name probabilities ─────────────────────────────────────────
