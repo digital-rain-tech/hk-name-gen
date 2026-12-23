@@ -17,12 +17,13 @@ cargo run -- --preset tvb-barrister --format json
 cargo test
 cargo test <test_name>          # single test
 cargo bench                     # Criterion throughput bench (benches/throughput.rs)
-cargo build --features python   # enable PyO3 extension-module build
+cargo build --features python   # compile the PyO3 bindings
+maturin develop --features python   # build and install the Python package locally
 ```
 
 ## Architecture
 
-The codebase is small (~1.1k LOC across 5 files) — read all of `src/` before non-trivial changes. Big picture:
+The codebase is small — read all of `src/` before non-trivial changes. Big picture:
 
 - **`data/hk_gov_romanization.txt`** (~11.6k entries) is embedded at compile time via `include_str!` in `src/data.rs`. No runtime file I/O. A single CJK char may map to multiple romanizations separated by `/`; `HkRomanDict::get_primary()` returns the first variant (stripped of any `,`-suffixed alternatives). `romanize()` is purely char-by-char with space join — it does not use bigram/context awareness.
 
@@ -40,6 +41,8 @@ The codebase is small (~1.1k LOC across 5 files) — read all of `src/` before n
 
 - **`src/lib.rs`** exposes `Generator` as the reuse-friendly entry point (loads the dict once). Free functions `generate_one` / `generate_n` / `generate_one_seeded` take a borrowed `&HkRomanDict`.
 
+- **`src/python.rs`** holds the PyO3 bindings, compiled only with the `python` feature. It exposes the `Generator` and `NameRecord` classes as `hk_name_gen._hk_name_gen`. The package in `python/hk_name_gen/` re-exports them, and `pyproject.toml` builds it with maturin.
+
 - **`src/cli.rs`** (`[[bin]] hk-name-gen`) wraps the library with clap. Has named `--preset`s (e.g. `tvb-barrister`, `startup-founder`) that override all other flags. Output formats: `table` / `csv` / `json` / `jsonl`.
 
 ## Conventions
@@ -47,4 +50,4 @@ The codebase is small (~1.1k LOC across 5 files) — read all of `src/` before n
 - Era boundaries are hard-coded in `Era::from_birth_year` (≤1975, 1976–1995, 1996+). Changing these silently re-buckets all pools.
 - When adding a bigram, set both `eras` and a realistic `weight` relative to peers in the same pool — weights are not normalized, they feed directly into `weighted_draw`.
 - S/T surname pairs in `SURNAMES` are verified against OpenCC `STCharacters.txt` per the comment in `pools.rs:23`. Preserve that invariant.
-- The `python` feature is declared in `Cargo.toml` but PyO3 bindings are not yet wired up in source — adding them means a new module gated on `#[cfg(feature = "python")]`.
+- When you change the public types in `src/types.rs`, update `src/python.rs` and the type stubs in `python/hk_name_gen/__init__.pyi` to match.
